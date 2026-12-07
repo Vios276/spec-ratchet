@@ -1,0 +1,14 @@
+{
+  "name": "spec-ratchet",
+  "description": "Marketplace for the spec plugin (spec-driven development skills for Claude Code).",
+  "owner": {
+    "name": "Vios276"
+  },
+  "plugins": [
+    {
+      "name": "spec",
+      "source": "./",
+      "description": "Spec-driven development skills for Claude Code."
+    }
+  ]
+}

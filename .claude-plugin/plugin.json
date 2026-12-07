@@ -1,0 +1,11 @@
+{
+  "name": "spec",
+  "version": "0.1.0",
+  "description": "Spec-driven development skills for Claude Code: requirements, design, tasks, implementation with independent review, and validation.",
+  "author": {
+    "name": "Vios276"
+  },
+  "repository": "https://github.com/Vios276/spec-ratchet",
+  "license": "MIT",
+  "keywords": ["spec-driven-development", "sdd", "workflow"]
+}

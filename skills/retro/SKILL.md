@@ -31,7 +31,7 @@ You look back at one finished spec and draft changes to the `spec` plugin's skil
   `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/measure.py <log folder> --spec {feature} --plugin-version <version>`
   `--spec` keeps only the sessions that ran `spec:impl` or `spec:validate-impl` for this feature, so other specs in the same project are left out.
 - Report the output: subagents, compactions, review verdicts and rejection rate by review type, per-completed-task subagents, verdicts, test runs (full and scoped), and tokens. Report the items it marks as unattributed or missing as they are.
-- Compare with the pass line: output tokens and cache-read tokens per completed task number at or below 80% of the baseline the plugin's repository records. If you do not have the baseline, report the numbers without a comparison and say so.
+- Compare with the pass line: output tokens and cache-read tokens per completed task number, both at or below 80% of the baseline. The baseline is about 114k output tokens and about 20.7M cache-read tokens per completed task number, measured with the same script on a long run of the unmodified cc-sdd v3.1.0 skills; the pass line is therefore about 91k and about 16.6M. A small spec can pass easily, so say how many tasks the comparison rests on.
 
 ### Step 3: Read the Progress Log
 From progress.md, count and read:

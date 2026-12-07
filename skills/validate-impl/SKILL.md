@@ -56,7 +56,8 @@ Select skills for the current task even when steering/spec context is already av
 - Read `specs/<feature>/spec.json` for metadata
 - Read `specs/<feature>/requirements.md` for requirements
 - Read `specs/<feature>/design.md` for design structure
-- Read `specs/<feature>/tasks.md` for task list and Implementation Notes
+- Read the checkbox lines of `specs/<feature>/tasks.md` for the task list; read a task block only when a check needs it
+- Read `specs/<feature>/progress.md` for `Note:`, `Deferred:`, `Decision:`, and `Blocked:` lines
 - Core steering context: `product.md`, `tech.md`, `structure.md`
 - Additional steering files only when directly relevant to the validated boundaries, runtime prerequisites, integrations, domain rules, security/performance constraints, or team conventions that affect the GO/NO-GO call
 - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and project rules.
@@ -89,8 +90,9 @@ If the implementation run explicitly skipped task-local review (for example `--r
 These checks apply at the feature level. Use command output as the primary signal.
 
 **A. Full Test Suite**
-- Run the discovered canonical full-test command. Use the exit code.
+- Run the discovered canonical full-test command here, even when every task has passing task-level evidence. Use the exit code.
 - If tests fail → NO-GO. No judgment needed.
+- If the run produced no result (not run, interrupted, output missing) → do not return `GO`; return `MANUAL_VERIFY_REQUIRED`
 - If the canonical test command cannot be identified → `MANUAL_VERIFY_REQUIRED`
 
 **B. Residual TBD/TODO/FIXME**
@@ -137,9 +139,9 @@ These checks apply at the feature level. Use command output as the primary signa
 - Identify new hidden dependencies or shared ownership that were not declared in the design
 - If a revalidation trigger fired, verify the affected adjacent specs or integration points were actually re-checked
 
-**H. Blocked Tasks & Implementation Notes**
+**H. Blocked Tasks & Progress Notes**
 - Check for any tasks still marked `_Blocked:_` — report why and assess impact on feature completeness
-- Review `## Implementation Notes` in tasks.md for cross-cutting insights that need attention
+- Review the `Note:` and `Deferred:` lines in progress.md for cross-cutting insights and deferred findings that need attention
 
 ### Step 4: Generate Report
 
@@ -176,8 +178,13 @@ Provide summary in the language specified in spec.json:
 - OWNERSHIP: LOCAL | UPSTREAM | UNCLEAR
 - UPSTREAM_SPEC: <feature-name | N/A>
 - BLOCKED_TASKS: <list and impact assessment>
+- DEFECTS: <number of defects found by this validation> (<number of those that task-level review should have caught>)
 - REMEDIATION: <if NO-GO: specific, actionable steps to fix each issue>
 ```
+
+After writing the report, append one line to `specs/<feature>/progress.md`:
+`Validation: <DECISION> defects=<n> task-review-misses=<m>`
+A task-review miss is a defect that lies inside a single task's acceptance criteria, boundary, or referenced spec sections.
 
 If NO-GO, REMEDIATION is mandatory — identify the exact issue and what needs to change. Vague feedback is not acceptable.
 
@@ -195,7 +202,8 @@ If NO-GO, REMEDIATION is mandatory — identify the exact issue and what needs t
 ### Next Steps Guidance
 
 **If GO Decision**:
-- Feature validated end-to-end and ready for deployment or next feature
+- Feature validated end-to-end and ready for deployment
+- Start the next spec in a new session, not in this one
 
 **If NO-GO Decision**:
 - Address issues listed in REMEDIATION

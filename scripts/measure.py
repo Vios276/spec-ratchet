@@ -15,8 +15,8 @@ import re
 import sys
 
 # ======================================================================
-# Classification rules. Only the original `kiro-*` skill format is supported.
-# Add the plugin format here later, in the same constants.
+# Classification rules. Both the original `kiro-*` skill format and the
+# `spec` plugin format are recognized.
 # ======================================================================
 
 # Report blocks written by each role (see kiro-impl/templates and kiro-review).
@@ -35,17 +35,17 @@ REJECTED_RE = re.compile(r'^\W*(REJECT|REQUEST|CHANGES|NEEDS)', re.I)   # REQUES
 # Prompt / description markers (fallback when an agent wrote no report block).
 PROMPT_MARKERS = (
     ('implementer', re.compile(r'implementer-prompt')),
-    ('reviewer', re.compile(r'reviewer-prompt')),
-    ('debugger', re.compile(r'debugger-prompt')),
+    ('reviewer', re.compile(r'reviewer-prompt|REVIEW_PROTOCOL_PATH')),
+    ('debugger', re.compile(r'debugger-prompt|DEBUG_PROTOCOL_PATH')),
 )
 DESCRIPTION_MARKERS = (
-    ('reviewer', re.compile(r'kiro-review')),
-    ('debugger', re.compile(r'kiro-debug')),
+    ('reviewer', re.compile(r'kiro-review|spec:(?:re-)?review')),
+    ('debugger', re.compile(r'kiro-debug|spec:debug')),
 )
 FINAL_VALIDATION_RE = re.compile(r'validate-impl')               # prompt, description, or Skill name
 
 # Task identifiers: "<spec> <n.m>", lists joined by "·" or ",", ranges "a.b~a.c".
-SPEC_DIR_RE = re.compile(r'\.kiro/specs/([A-Za-z0-9][\w-]*)/')   # spec folder inside prompts
+SPEC_DIR_RE = re.compile(r'(?:\.kiro/|(?<![\w./-]))specs/([A-Za-z0-9][\w-]*)/')   # spec folder inside prompts
 TASK_REF_RE = re.compile(r'(?:(?<![\w.-])([a-z][a-z0-9]*(?:-[a-z0-9]+)*)[ \t]+)?(\d+\.\d+)(?![\d.]*\d)')
 LIST_SEP_RE = re.compile(r'[ \t]*([·,~∼])[ \t]*(\d+\.\d+)')
 COMMIT_LINE_RE = re.compile(r'^([0-9a-f]{7,12}) (\w+)\(([^)\s]+)\): (.+)$', re.M)   # `git log --format='%h %s'`

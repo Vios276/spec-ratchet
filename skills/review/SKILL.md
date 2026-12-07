@@ -33,11 +33,12 @@ Provide:
 - Relevant requirement section numbers
 - Relevant design section numbers
 - Spec file paths (`requirements.md`, `design.md`, optionally `tasks.md`)
-- The implementer's status report
+- The implementer's report file (`specs/{feature}/_impl/{task}-report.md`) and the list of changed files
 - The task `_Boundary:_` scope constraints
 - Validation commands discovered by the controller
+- The code state recorded when the task started, and the command that prints the current code state
 - Relevant steering excerpts when applicable
-- Relevant `## Implementation Notes` entries when applicable
+- Relevant `Note:` lines from `progress.md` when applicable
 
 ## Outputs
 
@@ -55,7 +56,7 @@ Use the language specified in `spec.json`.
 
 ## First Action
 
-Run `git diff` to inspect the actual code changes. If the diff is large or ambiguous, read the changed files directly. Do not trust the implementer report as source of truth.
+Print the current code state and run `git diff <start state> <current state>` to inspect the actual code changes of this task. When no start state was given, use `git diff` and `git status`. If the diff is large or ambiguous, read the changed files directly. Do not trust the implementer report as source of truth.
 
 ## Core Principle
 
@@ -67,7 +68,10 @@ The main review question is not just "does it work?" but "does it stay inside th
 Run these checks and use the result as primary signal.
 
 ### 1. Regression Safety
-- Run the project's canonical test suite using the validation commands discovered by the controller.
+- Check the implementer's test evidence in the report: the commands, their output, and the code state they ran against.
+- If that code state equals the current code state and the output is present, use the evidence. Do not re-run the tests.
+- If the code state differs from the current one, or the output of a failing run is missing, run those tests yourself.
+- The full suite runs in feature-level validation, not here.
 - If tests fail, reject.
 
 ### 2. No Residual Placeholder Markers
@@ -84,7 +88,7 @@ Run these checks and use the result as primary signal.
 - Reject if the implementation introduces hidden cross-boundary coordination inside what should be a local task.
 
 ### 5. RED Phase Evidence
-- For behavioral tasks, verify that the implementer status report includes `RED_PHASE_OUTPUT`.
+- For behavioral tasks, verify that the implementer's report includes the RED output.
 - Reject if RED evidence is missing, empty, or unrelated to the task's acceptance criteria.
 
 ### 6. Runtime-Sensitive Static Checks
@@ -124,6 +128,12 @@ Run these checks and use the result as primary signal.
 ### 12. Error Handling
 - Confirm relevant failure paths are handled and not silently swallowed.
 
+## Side Effects
+
+- Do not run checks that write to shared local services (a database, a queue, a shared cache). List them under `NOT_RUN` so a human can run them.
+- Before the verdict, revert every change you made yourself (probes, mutations, temporary files) and nothing else. List them under `REVERTED`.
+- Print the code state again after reverting and report it as `CODE_STATE`.
+
 ## Severity Model
 
 Use:
@@ -156,8 +166,9 @@ Escalate instead of papering over the issue when:
 ## Review Verdict
 - VERDICT: APPROVED | REJECTED
 - TASK: <task-id>
+- CODE_STATE: <hash of the state this verdict covers>
 - MECHANICAL_RESULTS:
-  - Tests: PASS | FAIL (command and exit code)
+  - Tests: PASS | FAIL (command and exit code; EVIDENCE_REUSED | RERUN)
   - TBD/TODO grep: CLEAN | <count> matches
   - Secrets grep: CLEAN | <count> matches
   - Static checks: PASS | FAIL | SPOT_CHECKED
@@ -166,6 +177,8 @@ Escalate instead of papering over the issue when:
   - RED phase: VERIFIED | MISSING | N/A
 - FINDINGS:
   1. <specific finding with exact files/spec refs>
+- NOT_RUN: <checks not run because they write to shared services, or none>
+- REVERTED: <your own changes that you reverted, or none>
 - REMEDIATION: <mandatory if REJECTED>
 - SUMMARY: <one sentence>
 ```

@@ -31,7 +31,7 @@ Provide:
 - Reviewer feedback, if the failure came from review rejection
 - Relevant spec file paths (`requirements.md`, `design.md`)
 - Relevant requirement/design section numbers
-- Relevant `## Implementation Notes`
+- Relevant `Note:` lines from `progress.md`
 - Runtime or environment constraints already known
 
 ## Outputs

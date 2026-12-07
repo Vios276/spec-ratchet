@@ -58,7 +58,7 @@ Use the language specified in `spec.json`.
 
 1. Identify the exact claim.
 2. Identify the exact command or checklist that proves that claim.
-3. Require fresh evidence from the current code state.
+3. Require evidence from the current code state. Evidence that records its code state is current when that state equals the present one; reuse it instead of re-running the command. Evidence with a different or unrecorded state is stale.
 4. Check exit code, failure count, skipped scope, and missing coverage.
 5. Reject claims that are broader than the evidence.
 6. If mandatory validation cannot be completed, return `MANUAL_VERIFY_REQUIRED`.
@@ -113,7 +113,7 @@ Return `NOT_VERIFIED` when:
 | Rationalization | Reality |
 |---|---|
 | “The subagent said it succeeded” | Reported success is not verification evidence. |
-| “Tests passed earlier” | Fresh evidence only. |
+| “Tests passed earlier” | Only if the evidence records the same code state as now. |
 | “Build should be fine because lint passed” | Lint does not prove build success. |
 | “Tests passed and build succeeded, so it must run” | Type erasure, module loading, native ABI, and boot-time config issues can still fail at runtime. |
 | “The feature is done because all tasks are checked off” | `FEATURE_GO` also requires coverage, integration, and design alignment. |

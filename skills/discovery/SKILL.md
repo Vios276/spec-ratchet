@@ -235,10 +235,9 @@ After writing, verify the files exist by reading them back.
 
 Suggest the next command and stop. Do NOT automatically run downstream spec generation from this skill.
 
-- Path A: `/spec:requirements {feature}` to update the existing spec
+- Path A: `/spec:requirements {feature}` to update the existing spec, then `/spec:validate-gap {feature}` before design (this path skipped the deep codebase survey)
 - Path B: Recommend direct implementation without creating a spec
-- Path C: Default to `/spec:init <feature-name>`
-  - Optional fast path: `/spec:quick <feature-name>` when the user explicitly wants to continue immediately
+- Path C: For a small feature, default to `/spec:quick <feature-name>`. For a larger one, or when the user wants to approve each phase, `/spec:init <feature-name>`
 - Path D: Default to `/spec:batch` (creates all specs in parallel based on roadmap.md dependency order)
   - Optional cautious path: `/spec:init <first-feature-name>` when the user wants to validate the first slice before batching the rest
 - Path E: Choose the next command based on the new-spec portion of the decomposition

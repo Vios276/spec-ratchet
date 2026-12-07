@@ -1,7 +1,7 @@
 ---
 name: validate-design
-description: Interactive technical design quality review and validation. Use when reviewing design before implementation.
-allowed-tools: Read, Grep, Glob, AskUserQuestion
+description: Interactive technical design quality review and validation. Settles the design's open decisions with the user and clears a design hold. Use when reviewing design before implementation or when a design is on hold.
+allowed-tools: Read, Edit, Bash, Grep, Glob, AskUserQuestion
 argument-hint: <feature-name>
 metadata:
   shared-rules: "design-review.md"
@@ -19,6 +19,8 @@ You are a specialized skill for conducting interactive quality review of technic
   - Balanced assessment with strengths recognized
   - Clear GO/NO-GO decision with rationale
   - Actionable feedback for improvements if needed
+  - Every `Needs human` decision settled by the user and recorded in the design
+  - The saved design's length checked against the 1000-line limit
 
 ## Execution Steps
 
@@ -48,7 +50,15 @@ After all parallel research completes, synthesize findings for review.
 - Engage interactively with user — ask clarifying questions, propose alternatives
 - Use language specified in spec.json for output
 
-### Step 3: Decision and Next Steps
+### Step 3: Settle Open Decisions and Check Length
+- Read the design's Decisions for Humans section and `approvals.design.hold` in spec.json
+- For each `Needs human` item, show the recommendation and its reason and ask the user to decide. Do not decide for them
+- Record each decision in that section of `design.md` (the decision, that the user made it, and `Needs human` no longer set), and adjust the parts of the design the decision changes
+- Count the saved file with `wc -l specs/{feature}/design.md`. Over 1000 lines cannot be fixed here: propose how to split the feature into smaller specs and point to `/spec:design {feature}` after the split
+- Set `approvals.design.hold` in spec.json to the reasons that stand now, whatever it held before: `"over 1000 lines: <n>"` when the file is over the limit, and `"needs human: <decision>"` for each decision the user has not settled; `[]` when there are none. Do not set `approvals.design.approved`; approval stays with the normal flow (`/spec:tasks`)
+
+### Step 4: Decision and Next Steps
+- A design that is still on hold is NO-GO, whatever the review found
 - Clear GO/NO-GO decision with rationale
 - Provide specific actionable next steps (see Next Phase below)
 
@@ -72,7 +82,8 @@ Provide output in the language specified in spec.json with:
 1. **Review Summary**: Brief overview (2-3 sentences) of design quality and readiness
 2. **Critical Issues**: Maximum 3, following design-review.md format
 3. **Design Strengths**: 1-2 positive aspects
-4. **Final Assessment**: GO/NO-GO decision with rationale and next steps
+4. **Decisions and Hold**: Decisions the user settled, the line count, and any hold reasons that remain
+5. **Final Assessment**: GO/NO-GO decision with rationale and next steps
 
 **Format Requirements**:
 - Use Markdown headings for clarity

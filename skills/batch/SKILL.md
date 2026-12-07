@@ -77,6 +77,8 @@ Bind the feature argument in each phase to "{feature-name}" (including `$1` or `
 **After all subagents in the wave complete**:
 1. Verify each feature has: spec.json, requirements.md, design.md, tasks.md
 2. If any feature failed, report the error and continue with features that succeeded
+   - A feature whose design is on hold (`approvals.design.hold` in its spec.json is non-empty) has no tasks.md. Record the feature and its hold reasons. Do not run `/spec:validate-design` for it: that review is interactive and belongs to the user
+   - In later waves, skip features that depend on a held or failed feature; keep going with features that do not
 3. Display wave completion: "Wave N complete: [features]. Files verified."
 4. Proceed to next wave
 
@@ -129,7 +131,7 @@ Output format:
 
 ### Step 5: Finalize
 
-1. Glob `specs/*/tasks.md` to verify all specs exist
+1. Glob `specs/*/tasks.md` to verify which specs are complete; held and skipped specs have none
 2. For each completed spec, read spec.json to confirm phase and approvals
 3. Update roadmap.md: mark completed specs as `[x]`
 4. If roadmap.md includes `Existing Spec Updates` or `Direct Implementation Candidates`, leave them untouched and mention them as remaining follow-up items unless already explicitly completed elsewhere
@@ -143,11 +145,15 @@ Spec Batch Complete:
   ...
   Total: N specs created, M tasks generated
   Cross-spec review: PASSED / N issues found (M fixed)
+  On hold: <feature: reason → next step, or none>
+  Skipped (depends on a held or failed spec): <features or none>
   Existing spec updates pending: <count or none>
   Direct implementation candidates pending: <count or none>
 
 Next: Review generated specs, then start implementation with /spec:impl <feature>
 ```
+
+For each spec on hold, give the next step with its reason: `needs human` → `/spec:validate-design <feature>` to settle the decisions; `over 1000 lines` → split the spec, then `/spec:design <feature>`. After the hold clears, re-run `/spec:batch` to generate the held spec's tasks and the skipped specs.
 
 ## Critical Constraints
 - **Controller stays lightweight**: Only read roadmap.md and brief.md existence checks in main context. All spec generation happens in subagents.

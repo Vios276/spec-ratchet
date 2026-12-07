@@ -1,6 +1,6 @@
 ---
 name: quick
-description: Quick spec generation with interactive or automatic mode
+description: Quick spec generation with interactive or automatic mode. The default path for a small feature.
 allowed-tools: Read, Skill, Bash, Write, Glob, Agent
 argument-hint: <project-description> [--auto]
 ---

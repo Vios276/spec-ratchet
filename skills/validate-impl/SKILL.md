@@ -204,6 +204,7 @@ If NO-GO, REMEDIATION is mandatory — identify the exact issue and what needs t
 **If GO Decision**:
 - Feature validated end-to-end and ready for deployment
 - Start the next spec in a new session, not in this one
+- When the feature is finished, do not delete its spec. Archive it with `git mv specs/{feature} specs/_archive/{feature}` so the history stays
 
 **If NO-GO Decision**:
 - Address issues listed in REMEDIATION

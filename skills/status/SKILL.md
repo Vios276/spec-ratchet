@@ -19,7 +19,9 @@ argument-hint: <feature-name>
 ### Step 1: Load Spec Context
 - Read `specs/$ARGUMENTS/spec.json` for metadata and phase status
 - Read `specs/$ARGUMENTS/brief.md` if it exists
-- Read existing files: `requirements.md`, `design.md`, `tasks.md` (if they exist)
+- Read existing files: `requirements.md`, `design.md` (if they exist)
+- For `tasks.md`, grep only the checkbox lines (`- [ ]` / `- [x]`) and `_Blocked:_` annotations; do not read the whole file
+- Read `specs/$ARGUMENTS/progress.md` if it exists: the implementation record (`Start:`, `Fix:`, `Deferred:`, `Left:`, `Decision:`, `Blocked:`, `Note:`, `Done:`, `Validation:` lines)
 - Check `specs/$ARGUMENTS/` directory for available files
 - Read `specs/_steering/roadmap.md` if it exists and this spec appears in it
 
@@ -29,6 +31,8 @@ argument-hint: <feature-name>
 - **Requirements**: Count requirements and acceptance criteria
 - **Design**: Check for architecture, components, diagrams, and whether boundary sections are present
 - **Tasks**: Count completed vs total tasks (parse `- [x]` vs `- [ ]`)
+- **Implementation**: From progress.md, the last task started or done, tasks blocked, review rounds spent, deferred findings, and decisions made
+- **Design hold**: `approvals.design.hold` reasons in spec.json, if any
 - **Approvals**: Check approval status in spec.json
 - **Boundary context**:
   - From brief.md: note `Boundary Candidates`, `Upstream / Downstream`, and `Existing Spec Touchpoints` if present
@@ -43,7 +47,7 @@ argument-hint: <feature-name>
 Create report in the language specified in spec.json covering:
 1. **Current Phase & Progress**: Where the spec is in the workflow
 2. **Completion Status**: Percentage complete for each phase
-3. **Task Breakdown**: If tasks exist, show completed/remaining counts
+3. **Task Breakdown**: If tasks exist, show completed/remaining counts; if progress.md exists, where implementation stands, with deferred findings and decisions
 4. **Boundary Context**: Upstream/downstream, out-of-boundary, and allowed dependency notes when available
 5. **Revalidation Watchlist**: Downstream or adjacent work likely affected by changes to this spec
 6. **Next Actions**: What needs to be done next

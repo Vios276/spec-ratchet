@@ -24,7 +24,7 @@ metadata:
 Reuse steering/spec context already available from conversation; load missing context below.
 Select skills for the current task even when steering/spec context is already available:
 - `specs/{feature}/spec.json`, `requirements.md`, `design.md` (if exists)
-- `specs/{feature}/research.md` (if exists, contains gap analysis from `/spec:validate-gap`)
+- `specs/{feature}/research.md` (if exists, contains gap analysis from `/spec:validate-gap`). When it holds a gap analysis, do not survey the current state again in Step 2; investigate only what the analysis marks as needing further research
 - Core steering context: `product.md`, `tech.md`, `structure.md`
 - Additional steering files only when directly relevant to requirement coverage, architecture boundaries, integrations, runtime prerequisites, security/performance constraints, or team conventions that affect implementation readiness
 - Use explicitly requested skills and task-relevant local skills/playbooks, including design, accessibility, and UX. Select by description and read only needed guidance, even for small tasks; preserve required checks and project rules.
@@ -207,7 +207,7 @@ Provide brief summary in the language specified in spec.json:
 ### Next Phase: Task Generation
 
 **If Design Is On Hold**:
-- Do not suggest `/spec:tasks`. Over the limit: split the feature or simplify, then re-run `/spec:design {feature}`. `Needs human` items: get the user's decisions, then re-run `/spec:design {feature}` so the saved design reflects them
+- Do not suggest `/spec:tasks`. Over the limit: split the feature or simplify, then re-run `/spec:design {feature}`. `Needs human` items: run `/spec:validate-design {feature}` to settle them with the user and record them in the design
 
 **If Design Approved**:
 - **Optional**: Run `/spec:validate-design {feature}` for interactive quality review

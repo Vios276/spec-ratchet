@@ -169,7 +169,7 @@ Provide brief summary in the language specified in spec.json:
 **Design On Hold**:
 - **Stop Execution**: A design on hold cannot be approved, and `-y` does not override it
 - **User Message**: "Design is on hold: {reasons from `approvals.design.hold`}"
-- **Suggested Action**: "Resolve the hold and re-run `/spec:design {feature}`: split or simplify a design over 1000 lines; decide the `Needs human` items"
+- **Suggested Action**: "Over 1000 lines: split or simplify, then re-run `/spec:design {feature}`. `Needs human` items: settle them with `/spec:validate-design {feature}`"
 
 **Missing Requirements or Design**:
 - **Stop Execution**: Both documents must exist

@@ -1,6 +1,6 @@
 ---
 name: validate-gap
-description: Analyze implementation gap between requirements and existing codebase. Use when planning integration with existing systems.
+description: Analyze implementation gap between requirements and existing codebase. Use when adding to existing code step by step, after requirements and before design, especially when discovery routed the work to an existing spec.
 allowed-tools: Read, Write, Grep, Glob, WebSearch, WebFetch
 argument-hint: <feature-name>
 metadata:
@@ -104,4 +104,4 @@ Provide output in the language specified in spec.json with:
 - Run `/spec:design {feature}` to create technical design document
 - Or `/spec:design {feature} -y` to auto-approve requirements and proceed directly
 
-**Note**: Gap analysis is optional but recommended for brownfield projects to inform design decisions.
+**Note**: Use gap analysis when the work lands on existing code and the spec is advanced phase by phase, especially when `/spec:discovery` routed it to an existing spec and went straight to requirements without a deep survey. Skip it for new builds and in the batch and auto-approve flows (`/spec:batch`, `/spec:quick --auto`).

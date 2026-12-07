@@ -4,7 +4,8 @@
 Reads <project-dir>/<session>.jsonl and <project-dir>/<session>/subagents/*.jsonl.
 Standard library only. The project directory is an argument; nothing project-specific lives here.
 
-    measure.py <project-dir> [--session ID ...] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--full-test-script NAME] [--json]
+    measure.py <project-dir> [--session ID ...] [--spec FEATURE] [--from YYYY-MM-DD] [--to YYYY-MM-DD]
+               [--full-test-script NAME] [--plugin-version V] [--json]
 """
 import argparse
 import collections
@@ -75,7 +76,8 @@ def parse_ids(text):
     e.g. requirement numbers). Lists and ranges are expanded. Version-like tokens (v2) are not specs."""
     m = TASK_REF_RE.search(text)
     if not m:
-        return []
+        # A major task without sub-tasks has a bare number id; accept it only when it is the whole text (a TASK: field).
+        return [(None, text.strip())] if re.fullmatch(r'\d+', text.strip()) else []
     spec = m.group(1) if m.group(1) and not re.fullmatch(r'v\d+', m.group(1)) else None
     out = [(spec, m.group(2))]
     prev, pos = m.group(2), m.end()
@@ -307,11 +309,23 @@ def find_specs(prompt):
     return SPEC_DIR_RE.findall(prompt[:6000])
 
 
-def build(project_dir, sessions, lo, hi):
+def runs_spec(path, spec):
+    """True when the session invoked impl or validate-impl for this spec (slash command or Skill tool)."""
+    name = r'(?:spec:|kiro-)(?:impl|validate-impl)'
+    feat = re.escape(spec) + r'(?![\w-])'
+    rx = re.compile(r'<command-name>/' + name + r'</command-name>(?:\\n|\s)*<command-args>' + feat
+                    + r'|"skill":\s*"' + name + r'",\s*"args":\s*"' + feat)
+    with open(path, errors='replace') as f:
+        return any(rx.search(line) for line in f)
+
+
+def build(project_dir, sessions, lo, hi, spec=None):
     files = []
     for p in sorted(glob.glob(os.path.join(project_dir, '*.jsonl'))):
         sid = os.path.basename(p)[:-6]
         if sessions and sid not in sessions:
+            continue
+        if spec and not runs_spec(p, spec):
             continue
         files.append((sid, p))
     if not files:
@@ -363,8 +377,8 @@ class UnionFind:
         self.p[self.find(a)] = self.find(b)
 
 
-def analyze(project_dir, sessions, lo, hi):
-    main, agents, commits, agent_calls = build(project_dir, sessions, lo, hi)
+def analyze(project_dir, sessions, lo, hi, spec=None):
+    main, agents, commits, agent_calls = build(project_dir, sessions, lo, hi, spec)
     known = set()
     for a in agents:
         if not a['missing']:
@@ -708,6 +722,8 @@ def main_cli():
     ap.add_argument('--to', dest='hi', help='last date, YYYY-MM-DD')
     ap.add_argument('--json', action='store_true', help='print JSON instead of tables')
     ap.add_argument('--full-test-script', help='file name of a project script that always runs the whole suite')
+    ap.add_argument('--spec', help='feature name: only sessions that ran impl or validate-impl for this spec')
+    ap.add_argument('--plugin-version', help='version of the skills or plugin used in these sessions, printed with the numbers')
     a = ap.parse_args()
     if a.full_test_script:
         global TEST_RUNNER_RE, FULL_SCRIPT_RE
@@ -715,8 +731,10 @@ def main_cli():
         FULL_SCRIPT_RE = re.compile(name + '$')
         TEST_RUNNER_RE = re.compile(_RUNNER_SRC.replace('@EXTRA@', r'|[\w./-]*' + name))
     project_dir = os.path.expanduser(a.project_dir)
-    R = analyze(project_dir, set(a.session), a.lo, a.hi)
+    R = analyze(project_dir, set(a.session), a.lo, a.hi, a.spec)
     S = summarize(R)
+    if a.plugin_version:
+        S['skill_version'] = a.plugin_version
     rows = task_rows(R)
     if a.json:
         json.dump({'summary': S, 'tasks': rows}, sys.stdout, ensure_ascii=False, indent=2, default=str)

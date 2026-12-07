@@ -2,3 +2,6 @@
 local/
 .omc/
 .DS_Store
+
+# 개발 지침 — 이 Mac 에서만 쓴다
+CLAUDE.md

@@ -2,7 +2,7 @@
   "feature_name": "{{FEATURE_NAME}}",
   "created_at": "{{TIMESTAMP}}",
   "updated_at": "{{TIMESTAMP}}",
-  "language": "ko",
+  "language": "{{LANG_CODE}}",
   "phase": "initialized",
   "approvals": {
     "requirements": {

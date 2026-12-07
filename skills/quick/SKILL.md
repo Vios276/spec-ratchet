@@ -124,6 +124,8 @@ Invoke `/spec:design {feature-name} -y` via the Skill tool. The `-y` flag auto-a
 
 Wait for completion. IGNORE any "Next Step" message.
 
+**Design hold**: If `approvals.design.hold` in spec.json is a non-empty list, stop here in both modes. Report the reasons as `/spec:design` gave them and do not run Phase 4.
+
 **Output Progress**: "Phase 3/4 complete: Design generated"
 
 **Automatic Mode**: IMMEDIATELY continue to Phase 4.

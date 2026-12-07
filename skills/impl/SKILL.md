@@ -171,6 +171,8 @@ For each task (one at a time):
 - Any differ → something changed after the tests or the review, including changes a reviewer left behind. Hold completion: do not mark `[x]` and do not commit. Look at `git diff --stat <verdict state> <current state>`, then refresh the evidence by dispatching the `spec:re-reviewer` against the current state; it re-runs the affected tests. This counts as a review round
 - In review mode `off` there is no verdict: compare the implementer's `CODE_STATE` with the current state, and run the task's tests yourself if they differ
 
+**Changes nobody in the run made**: A change that shows up in a state difference but that neither the implementer nor a reviewer reports as its own (it is in no `FILES_CHANGED` or `REVERTED` list) may be the user's. Do not remove, revert, or overwrite it, and do not dispatch a subagent to do so. Hold the task, show the user the `git diff` of that change, and stop until they say whether it stays.
+
 **e) Commit** (parent-only, selective staging):
 - Append the `Done:` line to progress.md
 - Stage only the files actually changed for this task (`git diff --name-only <start state> <current state>`), plus tasks.md and progress.md
@@ -263,6 +265,7 @@ For tasks that add or change behavior, enforce RED → GREEN with a feature flag
 - **Strict Handoff Parsing**: Never infer implementer `STATUS` or reviewer `VERDICT` from surrounding prose; only the exact structured fields count
 - **No Destructive Reset**: Never use `git checkout .`, `git reset --hard`, or similar destructive rollback inside the implementation loop
 - **Selective Staging**: NEVER use `git add -A` or `git add .`; always stage explicit file paths. (`CODE_STATE_COMMAND` works on a temporary index and stages nothing.)
+- **Unclaimed Changes Stay**: Never remove a working-tree change that no implementer or reviewer in this run claims; stop and ask the user
 - **Append-Only Progress**: Only the parent writes progress.md, and only by appending
 - **No Reviewer Steering**: Never add checks, rejection criteria, or pre-judgments to a reviewer or re-reviewer prompt
 - **Bounded Review Rounds**: Max 2 implementer re-dispatch rounds per reviewer rejection, then debug

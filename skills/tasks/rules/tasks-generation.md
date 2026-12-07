@@ -78,6 +78,7 @@ Focus on capabilities and outcomes, not code structure.
 - **Major tasks**: As many sub-tasks as logically needed (group by cohesion)
 - **Sub-tasks**: 1-3 hours each, 3-10 details per sub-task
 - Balance between too granular and too broad
+- Group small edits of the same shape (the same change applied across several files or call sites) into one task
 
 **Don't force arbitrary numbers** - let logical grouping determine structure.
 

@@ -9,7 +9,7 @@
 - Match detail level to feature complexity
 - Use diagrams and tables over lengthy prose
 
-**Warning**: Approaching 1000 lines indicates excessive feature complexity that may require design simplification or splitting into multiple specs.
+**Limit**: 1000 lines. A longer design is saved but cannot be approved; simplify it or split the feature into multiple specs.
 
 ---
 
@@ -307,6 +307,13 @@ Error tracking, logging, and health monitoring implementation.
 - Integration Tests: 3–5 cross-component flows (e.g., webhook handling, notifications)
 - E2E/UI Tests (if applicable): 3–5 critical user paths (e.g., forms, dashboards)
 - Performance/Load (if applicable): 3–4 items (e.g., concurrency, high-volume ops)
+
+## Decisions for Humans
+_Required. List every decision this design makes that the requirements and steering do not settle. Give each a recommendation. Mark a decision `Needs human` only when it touches an irreversible boundary (the project's list in CLAUDE.md or steering; if there is none: deletion, payment, sending to external parties) or when you cannot give a reason for the recommendation. Write "None" when there is nothing to decide._
+
+| Decision | Recommendation | Why | Needs human |
+|----------|----------------|-----|-------------|
+| | | | |
 
 ## Optional Sections (include when relevant)
 

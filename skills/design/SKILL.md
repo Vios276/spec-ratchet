@@ -110,6 +110,7 @@ After all findings return, synthesize in main context before proceeding.
    - **Integrate all discovery findings and synthesis outcomes**: Use researched information (APIs, patterns, technologies) and synthesis decisions (generalizations, build-vs-adopt, simplifications) throughout component definitions, architecture decisions, and integration points
    - **File Structure Plan** (required): Populate the File Structure Plan section with concrete file paths and responsibilities. Analyze the codebase to determine which files need to be created vs. modified. Each file must have one clear responsibility. This section directly drives task `_Boundary:_` annotations and implementation Task Briefs — vague file structures produce vague implementations.
    - **Testing Strategy**: Derive test items from requirements' acceptance criteria, not generic patterns. Each test item should reference specific components and behaviors from this design. E2E paths must map to the critical user flows identified in requirements. Avoid vague entries like "test login works" -- instead specify what is being verified and why it matters.
+   - **Decisions for Humans** (required): Fill the section as the template describes. Every open decision gets a recommendation; `Needs human` is only for decisions that touch an irreversible boundary or whose recommendation you cannot justify. Write "None" when there are no open decisions.
    - If existing design.md found in Step 1, use it as reference context (merge mode)
    - Apply design rules: Type Safety, Visual Communication, Formal Tone
    - Use language specified in spec.json
@@ -129,10 +130,19 @@ After all findings return, synthesize in main context before proceeding.
    - Write `specs/{feature}/design.md` only after the design review gate passes
    - Write research.md with discovery findings and synthesis outcomes (if not already written)
 
-2. **Update Metadata** in spec.json:
+2. **Check for a hold** (every time `design.md` is saved):
+   - Count the saved file with `wc -l specs/{feature}/design.md`
+   - The design is **on hold** when it is longer than 1000 lines, or when its Decisions for Humans section has a `Needs human` item
+   - `design.md` stays saved either way. A hold blocks approval only: while it stands, nothing may set `approvals.design.approved: true`, including `-y`
+   - Over the limit → propose how to split the feature into smaller specs
+   - `Needs human` items → list them for the user to decide
+   - The hold clears when a design that reflects the decisions and is within the limit is saved again
+
+3. **Update Metadata** in spec.json:
 
    - Set `phase: "design-generated"`
    - Set `approvals.design.generated: true, approved: false`
+   - Set `approvals.design.hold` to the list of reasons (`"over 1000 lines: <n>"`, `"needs human: <decision>"`), or to `[]` when there is no hold
    - Set `approvals.requirements.approved: true`
    - Update `updated_at` timestamp
 
@@ -155,6 +165,7 @@ Provide brief summary in the language specified in spec.json:
 2. **Discovery Type**: Which discovery process was executed (full/light/minimal)
 3. **Key Findings**: 2-3 critical insights from discovery that shaped the design
 4. **Review Gate**: Confirm the design review gate passed
+   - **Hold**: If the design is on hold, say so first, with each reason and what clears it
 5. **Next Action**: Approval workflow guidance (see Safety & Fallback)
 6. **Research Log**: Confirm `research.md` updated with latest decisions
 
@@ -194,6 +205,9 @@ Provide brief summary in the language specified in spec.json:
 - **Suggested Action**: Clarify or fix `requirements.md`, then re-run `/spec:design {feature}`
 
 ### Next Phase: Task Generation
+
+**If Design Is On Hold**:
+- Do not suggest `/spec:tasks`. Over the limit: split the feature or simplify, then re-run `/spec:design {feature}`. `Needs human` items: get the user's decisions, then re-run `/spec:design {feature}` so the saved design reflects them
 
 **If Design Approved**:
 - **Optional**: Run `/spec:validate-design {feature}` for interactive quality review

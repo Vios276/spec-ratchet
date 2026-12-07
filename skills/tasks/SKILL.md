@@ -33,6 +33,7 @@ Select skills for the current task even when steering/spec context is already av
   - `sequential = (sequential flag is true)`
 
 **Validate approvals**:
+- If `approvals.design.hold` in spec.json is a non-empty list: stop. Do not approve the design and do not generate tasks, with or without `-y` (see Safety & Fallback)
 - If auto-approve flag (`-y`) is true: Auto-approve requirements and design in spec.json. Tasks approval is also handled automatically in Step 4.
 - Otherwise: Verify both approved (stop if not, see Safety & Fallback)
 
@@ -164,6 +165,11 @@ Provide brief summary in the language specified in spec.json:
 - **Stop Execution**: Cannot proceed without approved requirements and design
 - **User Message**: "Requirements and design must be approved before task generation"
 - **Suggested Action**: "Run `/spec:tasks {feature} -y` to auto-approve all (requirements, design, and tasks) and proceed"
+
+**Design On Hold**:
+- **Stop Execution**: A design on hold cannot be approved, and `-y` does not override it
+- **User Message**: "Design is on hold: {reasons from `approvals.design.hold`}"
+- **Suggested Action**: "Resolve the hold and re-run `/spec:design {feature}`: split or simplify a design over 1000 lines; decide the `Needs human` items"
 
 **Missing Requirements or Design**:
 - **Stop Execution**: Both documents must exist

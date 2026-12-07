@@ -70,7 +70,7 @@ Bind the feature argument in each phase to "{feature-name}" (including `$1` or `
    c. Generate design: Read ${CLAUDE_PLUGIN_ROOT}/skills/design/SKILL.md and execute with arguments "{feature-name} -y", including required design review
    d. Generate tasks: Read ${CLAUDE_PLUGIN_ROOT}/skills/tasks/SKILL.md and execute with arguments "{feature-name} -y", including required task review
    These SKILL.md files are read as plain text, so the variables named CLAUDE_PLUGIN_ROOT and CLAUDE_SKILL_DIR written inside them are not substituted: CLAUDE_PLUGIN_ROOT is `${CLAUDE_PLUGIN_ROOT}`, and CLAUDE_SKILL_DIR is the folder that holds the SKILL.md being read.
-4. Let each successful phase record its approvals through its documented fast-track flow. If a phase review fails or needs human input, stop this feature and report the blocker; do not force its approvals to true
+4. Let each successful phase record its approvals through its documented fast-track flow. If a phase review fails or needs human input, or the design phase leaves the design on hold (`approvals.design.hold` in spec.json is non-empty), stop this feature and report the blocker; do not force its approvals to true
 5. Report completion with file list and task count
 ```
 

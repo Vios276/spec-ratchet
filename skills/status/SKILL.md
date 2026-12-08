@@ -21,7 +21,7 @@ argument-hint: <feature-name>
 - Read `specs/$ARGUMENTS/brief.md` if it exists
 - Read existing files: `requirements.md`, `design.md` (if they exist)
 - For `tasks.md`, grep only the checkbox lines (`- [ ]` / `- [x]`) and `_Blocked:_` annotations; do not read the whole file
-- Read `specs/$ARGUMENTS/progress.md` if it exists: the implementation record (`Start:`, `Fix:`, `Deferred:`, `Left:`, `Decision:`, `Blocked:`, `Note:`, `Done:`, `Validation:` lines)
+- Read `specs/$ARGUMENTS/progress.md` if it exists: the implementation record (`Start:`, `Fix:`, `Deferred:`, `Resolved:`, `Left:`, `Decision:`, `Blocked:`, `Note:`, `Done:`, `Validation:` lines)
 - Check `specs/$ARGUMENTS/` directory for available files
 - Read `specs/_steering/roadmap.md` if it exists and this spec appears in it
 

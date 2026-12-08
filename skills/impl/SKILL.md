@@ -74,6 +74,7 @@ One line per event, starting with one of these words:
 - `Start: <task> HEAD=<commit> state=<code state>` — when a task begins
 - `Fix: <task> round=<n> <what the reviewer rejected>` — each remediation round
 - `Deferred: <task> <finding left for later>` — a re-reviewer's `DEFERRED` item, or a non-blocking finding not fixed now
+- `Resolved: <task> <deferred finding> → <new task number> | dropped (user)` — closes a `Deferred:` line, either by adding it to tasks.md as a task or because the user decided not to do it. Do not close a deferred finding any other way
 - `Left: <task> <what was intentionally left undone>`
 - `Decision: <task> <what> — <why> — <cost if wrong>`
 - `Blocked: <task> <root cause>`
@@ -204,7 +205,7 @@ For each task (one at a time):
 
 **Completion check**: If all remaining tasks are BLOCKED, stop and report blocked tasks with reasons to the user.
 
-**Requests outside the task list**: When the user asks for something new during implementation, first add it to tasks.md as a task, following the generation rules in `${CLAUDE_PLUGIN_ROOT}/skills/tasks/rules/tasks-generation.md`, then run it through the same implement → review cycle. Do not implement or commit it outside the cycle. If the request changes the requirements, stop and send it back to `/spec:requirements`.
+**Requests outside the task list**: When the user asks for something new during implementation, or gives a decision that needs a code change, first add it to tasks.md as a task, following the generation rules in `${CLAUDE_PLUGIN_ROOT}/skills/tasks/rules/tasks-generation.md`, then run it through the same implement → review cycle. Do not implement or commit it outside the cycle, and do not keep it only in a decision record or note. If the request changes the requirements, stop and send it back to `/spec:requirements`.
 
 **Decisions**: When the spec does not answer a decision, proceed with the option you recommend and append a `Decision:` line (what, why, cost if wrong) to progress.md. Stop and ask only when the decision touches an irreversible boundary. Read the project's list of irreversible boundaries from its CLAUDE.md and steering; if the project has no such list, the boundaries are deletion, payment, and sending to external parties.
 

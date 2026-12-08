@@ -36,7 +36,7 @@ You look back at one finished spec and draft changes to the `spec` plugin's skil
 ### Step 3: Read the Progress Log
 From progress.md, count and read:
 - `Fix:` lines — what reviewers rejected, and how many rounds tasks took
-- `Deferred:` lines — findings left for later
+- `Deferred:` and `Resolved:` lines — findings left for later and how each was closed
 - `Blocked:` lines — root causes
 - `Decision:` lines — what the spec did not answer
 - `Validation:` line — defects found at the end, and how many task review should have caught

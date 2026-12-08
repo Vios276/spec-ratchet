@@ -142,6 +142,7 @@ These checks apply at the feature level. Use command output as the primary signa
 **H. Blocked Tasks & Progress Notes**
 - Check for any tasks still marked `_Blocked:_` — report why and assess impact on feature completeness
 - Review the `Note:` and `Deferred:` lines in progress.md for cross-cutting insights and deferred findings that need attention
+- A `Deferred:` line is open unless a later `Resolved:` line closes it. If any is open → do not return `GO`; return `MANUAL_VERIFY_REQUIRED` and list the open findings so the user can move each to a task or drop it. Each is closed by `Resolved: <task> <finding> → <new task number>` or `Resolved: <task> <finding> → dropped (user)`
 
 ### Step 4: Generate Report
 

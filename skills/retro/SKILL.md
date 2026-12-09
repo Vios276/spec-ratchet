@@ -1,91 +1,53 @@
 ---
 name: retro
-description: Retrospective after one spec is finished. Measures the run, reads its progress log, and drafts proposed changes to the spec plugin's skills as a pull-request body. Use after spec:validate-impl returns GO.
+description: Retrospective after a feature reached GO. Measures the run and drafts proposed changes to the spec plugin as a pull-request body.
 disable-model-invocation: true
-allowed-tools: Read, Write, Bash, Grep, Glob
 argument-hint: <feature-name>
 ---
 
-# spec:retro Skill
+# spec:retro
 
-## Role
-You look back at one finished spec and draft changes to the `spec` plugin's skills that the run justifies. You write a draft only. You never edit a skill, and you do not run while a spec is still being implemented.
+Look back at one finished feature and draft the changes to this plugin that the run justifies. You write a draft only; a person decides what to merge.
 
-## Core Mission
-- **Success Criteria**:
-  - The run's numbers are reported together with the plugin version
-  - Each proposal names the evidence behind it: which number, which kind of event
-  - The draft holds nothing from the project: no task names, no quotes from progress.md, no code
-  - "None" is a valid result
+## 1. Only after GO
 
-## Execution Steps
+Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" status <feature>`. Continue only if it prints `GO`; otherwise the retrospective waits until `/spec:verify` returns GO.
 
-### Step 1: Check the Spec Is Finished
-- Read `specs/{feature}/progress.md`. Folders under `specs/` whose names start with an underscore are not feature specs; skip them.
-- Continue only when it has a `Validation: GO` line. Otherwise stop and say the retrospective runs after `/spec:validate-impl {feature}` returns GO.
+## 2. Numbers
 
-### Step 2: Measure
-- Read the plugin version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
-- The session logs of this project are in the folder under `~/.claude/projects/` named after the project's absolute path with every `/` replaced by `-`.
-- Run:
-  `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/measure.py <log folder> --spec {feature} --plugin-version <version>`
-  `--spec` keeps only the sessions that ran `spec:impl` or `spec:validate-impl` for this feature, so other specs in the same project are left out.
-- Report the output: subagents, compactions, review verdicts and rejection rate by review type, per-completed-task subagents, verdicts, test runs (full and scoped), and tokens. Report the items it marks as unattributed or missing as they are.
-- Compare with the pass line: output tokens and cache-read tokens per completed task number, both at or below 80% of the baseline. The baseline is about 114k output tokens and about 20.7M cache-read tokens per completed task number, measured with the same script on a long run of the unmodified cc-sdd v3.1.0 skills; the pass line is therefore about 91k and about 16.6M. A small spec can pass easily, so say how many tasks the comparison rests on.
+- Plugin version: `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
+- Session metrics: the project's session logs are in the folder under `~/.claude/projects/` named after the project's absolute path with every `/` replaced by `-`. Run
+  `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/measure.py" <log folder> --spec <feature> --plugin-version <version>`
+  and report what it prints, including what it marks as unattributed or missing.
+- Gate records in `specs/<feature>/_gate/`: how many `check` runs and how many ended in HOLD (`runs.jsonl`), review rounds and their verdicts (`verdicts.jsonl`), findings opened and how each was closed (`findings.jsonl`).
+- If the user has the numbers of an earlier run, compare with them, and say how large each run was (requirements, changed files), since a small feature passes any comparison easily.
 
-### Step 3: Read the Progress Log
-From progress.md, count and read:
-- `Fix:` lines — what reviewers rejected, and how many rounds tasks took
-- `Deferred:` and `Resolved:` lines — findings left for later and how each was closed
-- `Blocked:` lines — root causes
-- `Decision:` lines — what the spec did not answer
-- `Validation:` line — defects found at the end, and how many task review should have caught
+## 3. Proposals
 
-### Step 4: Decide What to Propose
-A proposal is a change to a skill, agent definition, template, or script of the plugin that would have removed a cost or a miss seen in this run.
+A proposal changes a skill, the reviewer definition, a hook or a script of this plugin to remove a cost or a miss seen in this run. Leave out what happened once, transient errors (network, rate limits, a flaky tool), and failures whose cause was never found.
 
-Do not propose a change for:
-- Something that happened once
-- A transient environment error (network, rate limit, a flaky tool)
-- A failure that was never resolved — its cause is not known
+For each candidate, read the file it would change first; if the file already says it, there is no proposal. Fix the sentence that is wrong rather than adding a rule beside it, and give the size of the change in lines.
 
-For each remaining candidate:
-- Read the skill file it would change first (`${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`, `${CLAUDE_PLUGIN_ROOT}/agents/<name>.md`). If the file already says it, there is no proposal.
-- Fix the wrong sentence in place. Do not add a new rule next to a sentence that stays wrong.
-- State how many lines the change adds to or removes from the skill.
+## 4. Draft
 
-If task review should have caught a defect that validation found (`task-review-misses` above 0), say so first: the narrowed re-review is the first thing to revisit.
-
-### Step 5: Write the Draft
-Write `specs/{feature}/_impl/retro-proposal.md` as a pull-request body for the plugin's repository:
+Write `specs/<feature>/_gate/retro-proposal.md` as a pull-request body:
 
 ```
 # Retro: spec plugin <version>
 
 ## Numbers
-<the measured numbers, with the plugin version and the completed task count>
+<the numbers, with the plugin version and the size of the run>
 
 ## Proposals
-### <skill or file>: <one-line change>
-- Evidence: <which number or which kind of event, generalized>
-- Change: <the sentence as it is → the sentence as proposed>
+### <file>: <one-line change>
+- Evidence: <which number or which kind of event, described generally>
+- Change: <the sentence as it is → as proposed>
 - Size: <+n / -m lines>
 
 ## Not proposed
-<kinds of events seen but left out, and why: one-off, transient, unresolved>
+<kinds of events left out, and why>
 ```
 
-**The plugin's repository is public.** Write numbers and generalized descriptions only. Do not put task names, feature names, file paths of the project, quotes from progress.md, or code from the project into the draft.
+The plugin's repository is public. The draft holds numbers and general descriptions only: no feature names, requirement text, project paths, quotes from the project, or code. "None" under Proposals is a valid result.
 
-When there is nothing to propose, write "None" under Proposals and still report the numbers.
-
-### Step 6: Report
-- Give the path of the draft and a short summary of the numbers and proposals, in the language specified in spec.json.
-- The user opens the pull request in the plugin's repository themselves. This skill cannot do it: the installed plugin is a cached copy and does not know where the repository is.
-- Only changes a person merges get a new plugin version. Compare the same numbers on the next spec.
-
-## Critical Constraints
-- **Draft only**: Never edit the plugin's skills, agents, templates, or scripts, in the cache or anywhere else
-- **After GO only**: Do not run during implementation
-- **No project content in the draft**: numbers and generalized descriptions only
-- **No bookkeeping**: Do not create an approval queue, a change ledger, or per-change rollback. The pull request and the version tag do that
+Do not edit the plugin's files, here or in the plugin cache. Give the user the draft's path and a short summary; they open the pull request themselves.

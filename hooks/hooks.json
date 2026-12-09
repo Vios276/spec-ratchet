@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "printf %s 'If a spec:* skill (for example spec:impl, spec:design, spec:tasks, spec:batch) is in progress in this conversation, the summary must record: (1) the name of that skill; (2) the spec path specs/<feature>/ it is working on; (3) the step of the skill each piece of work is at, and for spec:impl the current task number; (4) instructions and exceptions the user gave about the procedure, in their own words. If no spec:* skill is in progress, ignore this note.'"
+            "command": "printf %s 'If a spec:* skill (spec:plan, spec:run, spec:verify, spec:retro) is in progress in this conversation, the summary must record: the skill name; the feature (specs/<feature>/); where the work stands (what is built, open findings, the last gate result); and instructions the user gave about the work, in their own words. If no spec:* skill is in progress, ignore this note.'"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "printf %s 'If a spec:* skill was in progress before this compaction (the summary names it), then before doing anything else: read that skill again by invoking it or reading its SKILL.md, read the end of specs/<feature>/progress.md and git log to find where the work stands, and continue from that step. If the summary and the skill procedure disagree, follow the procedure. If no spec:* skill was in progress, ignore this note.'"
+            "command": "printf %s 'If a spec:* skill was in progress before this compaction (the summary names it): read that skill again before continuing, and run the gate status for the feature (the skill gives the command) to see where the work stands. If the summary and the skill disagree, follow the skill. Otherwise ignore this note.'"
           }
         ]
       }

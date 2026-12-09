@@ -8,7 +8,7 @@
     {
       "name": "spec",
       "source": "./",
-      "description": "Spec-driven development skills for Claude Code."
+      "description": "Spec-driven development for Claude Code: approved spec, autonomous implementation, gate-decided completion."
     }
   ]
 }

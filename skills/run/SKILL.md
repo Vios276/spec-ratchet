@@ -14,7 +14,7 @@ The gate is `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" <command> <feature>
 
 1. `gate.py status <feature>`. If it reports `not approved` or `approved spec changed`, stop: the spec needs `/spec:plan` and the user's approval first.
 2. `git status`. Note changes that are already in the working tree; they are the user's.
-3. `gate.py start <feature>` records the code state you start from.
+3. `gate.py start <feature>` records the code state you start from; the review later looks at everything changed since then. If it says the work has already started, keep that start: you are continuing the same work (fixes after a review included).
 
 ## While building
 

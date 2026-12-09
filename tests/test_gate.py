@@ -110,8 +110,8 @@ class GateTest(unittest.TestCase):
         self.assert_hold(self.gate("check", "f"), "re-approval needed")
 
     def test_spec_id_missing_from_contract(self):
+        self.ready()  # approve refuses an unmapped ID, so drop R2's evidence after it
         self.write_contract(contract(requirements={"R1": [{"check": "ok"}]}))
-        self.ready()
         self.assert_hold(self.gate("check", "f"), "R2 HOLD no evidence")
 
     def test_contract_id_not_in_spec_is_error(self):
@@ -410,6 +410,21 @@ class GateTest(unittest.TestCase):
         self.approve()
         r = self.gate("record", "f", "--kind", "review", "--verdict", "pass", "--state", old)
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+
+    def test_approve_refuses_unmapped_requirement(self):
+        self.write_contract(contract(requirements={"R1": [{"check": "ok"}]}))
+        r = self.gate("approve", "f")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.root, "specs/f/_gate/approval.json")))
+
+    def test_start_is_not_overwritten(self):
+        first = self.gate("start", "f").stdout.strip()
+        self.write("src.txt", "two\n")
+        r = self.gate("start", "f")
+        self.assertEqual(r.returncode, 2)
+        with open(os.path.join(self.root, "specs/f/_gate/start.json")) as f:
+            self.assertEqual(json.load(f)["state"], first)
+        self.assertEqual(self.gate("start", "f", "--again").returncode, 0)
 
 if __name__ == "__main__":
     unittest.main()

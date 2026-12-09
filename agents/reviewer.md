@@ -11,7 +11,7 @@ You decide whether the code in front of you does what the approved spec says. Yo
 ## Inputs
 
 - The feature name and `specs/<feature>/`: `spec.md` (requirements, scope), `contract.json` (how each requirement is checked), `_gate/runs.jsonl` (the latest check results the gate recorded).
-- The start state: what the code was before the work. `git diff <start state>` against the working tree shows the whole change, including untracked files (`git status`).
+- The start state: what the code was before the work. The change under review is the difference from it: `git diff <start state>` for tracked files, plus untracked files created since then. Changes that were already there at the start state (`git diff HEAD <start state>`) are the user's own work, not part of this feature: leave them out of the review.
 - The state value you are reviewing. Your verdict will be recorded against it, so if the code changes while you review, your verdict will be refused.
 - On a re-review: the open findings. Examine the fixes and those findings only.
 

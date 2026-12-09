@@ -379,12 +379,19 @@ def cmd_gate(a, run):
 
 def cmd_approve(a):
     ids, contract, h = load(a.feature)
+    missing = [i for i in ids if i not in contract["requirements"]]
+    if missing:
+        raise GateError("no evidence in contract for: %s" % ", ".join(missing))
     write_json(gate_path(a.feature, "approval.json"), {"hash": h, "approved_at": now()})
     print("approved %s" % h)
     return 0
 
 
 def cmd_start(a):
+    # the first start is the base of the review diff; don't move it silently
+    if read_json(gate_path(a.feature, "start.json")) and not a.again:
+        raise GateError("already started; the recorded start state stays "
+                        "(use --again only to restart the work from scratch)")
     s = code_state(a.feature)
     write_json(gate_path(a.feature, "start.json"), {"state": s, "at": now()})
     print(s)
@@ -457,6 +464,8 @@ def parser():
         s.add_argument("feature")
         if name == "check":
             s.add_argument("--timeout", type=float, default=None)
+        if name == "start":
+            s.add_argument("--again", action="store_true")
         if name == "record":
             s.add_argument("--kind", required=True, choices=["review", "manual"])
             s.add_argument("--verdict", required=True, choices=["pass", "fail"])

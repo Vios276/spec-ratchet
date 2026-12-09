@@ -20,10 +20,11 @@ Run `gate.py check <feature>`. If a check fails or the spec is not approved, sto
 2. Dispatch the `spec:reviewer` agent with: the feature name, the path `specs/<feature>/`, the start state from `specs/<feature>/_gate/start.json`, and that value. Pass only these. Do not add checks, rejection criteria, or your expectation of the verdict; the reviewer's criteria are in its definition, and your summary of the work is not evidence.
 3. Record the verdict the reviewer returns, with the state value from step 1:
    `gate.py record <feature> --kind review --verdict pass|fail --state <value> --note "<one line>"`
-4. For each finding the reviewer reports: `gate.py finding <feature> open <id> "<text>"`.
-   - Fix it (through `/spec:run`'s rules), then close it: `gate.py finding <feature> close <id> --by fixed`.
+4. Blocking findings: open each with `gate.py finding <feature> open <id> "<text>"`.
+   - Fix it (by `/spec:run`'s rules), then `gate.py finding <feature> close <id> --by fixed`.
    - Or the user decides to leave it: `--by user-excluded`, with their decision in the note of the next review.
    - Then review again from step 2, telling the reviewer to examine the fixes and the open findings only. A finding is not done until a review after it passes.
+5. Non-blocking findings do not hold the gate. List them for the user and change nothing for them unless the user asks; one the user wants fixed becomes a blocking finding.
 
 If `record` refuses because the code or spec changed, the review examined something else: start the review again.
 

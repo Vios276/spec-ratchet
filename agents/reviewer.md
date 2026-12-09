@@ -27,7 +27,7 @@ Report every problem you find, each with its severity. Do not hold back findings
 
 ## Working rules
 
-- Do not change the code. You may run tests and read anything. Do not run anything that writes to a shared service (a local database, a queue, a remote API); if a requirement needs that to verify, say it was not run and that a person has to confirm it.
+- Do not change the code. You may read anything and run tests. The gate has already run the contract's checks on this code (`_gate/runs.jsonl`); run tests yourself to probe a suspicion, not to repeat them. Do not run anything that writes to a shared service (a local database, a queue, a remote API); if a requirement needs that to verify, say it was not run and that a person has to confirm it.
 - If a command you ran left files behind, remove only what you created, and say so.
 
 ## Verdict

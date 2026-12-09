@@ -30,8 +30,8 @@ DECISION_RE = re.compile(_FIELD.format('DECISION'), re.M)         # validate-imp
 TASK_LINE_RE = re.compile(_FIELD.format('TASK'), re.M)            # - TASK: <task-id> ...
 STATUS_VALUES = ('READY_FOR_REVIEW', 'BLOCKED', 'NEEDS_CONTEXT')
 NEXT_ACTION_VALUES = ('RETRY_TASK', 'BLOCK_TASK', 'STOP_FOR_HUMAN')
-APPROVED_RE = re.compile(r'^\W*APPROV', re.I)
-REJECTED_RE = re.compile(r'^\W*(REJECT|REQUEST|CHANGES|NEEDS)', re.I)   # REQUEST CHANGES / NEEDS_FIXES count as rejections
+APPROVED_RE = re.compile(r'^\W*(APPROV|PASS\b)', re.I)               # 0.3 reviewer: pass | fail
+REJECTED_RE = re.compile(r'^\W*(REJECT|REQUEST|CHANGES|NEEDS|FAIL\b)', re.I)   # REQUEST CHANGES / NEEDS_FIXES count as rejections
 
 # Prompt / description markers (fallback when an agent wrote no report block).
 PROMPT_MARKERS = (
@@ -56,7 +56,7 @@ HASH_RE = re.compile(r'(?<![0-9a-zA-Z])([0-9a-f]{7,12})(?![0-9a-zA-Z])')
 _RUNNER_SRC = (
     r'(?:^|&|\|\||;|\n|\(|\bdo\b|\bthen\b)[ \t]*(?:[A-Za-z_][A-Za-z0-9_]*=\S*[ \t]+)*(?:(?:timeout|time|nice|nohup|env)[ \t]+(?:\d+[smh]?[ \t]+)?)*'
     r'(?:(?:pnpm|npm|yarn|npx|bunx?)[ \t]+(?:exec[ \t]+|run[ \t]+)?|(?:\./)?node_modules/\.bin/)?'
-    r'(vitest[ \t]+run|playwright[ \t]+test|jest|test(?::[\w:.-]+)?|test:[\w:.-]+@EXTRA@)'
+    r'(vitest[ \t]+run|playwright[ \t]+test|node[ \t]+--test|jest|test(?::[\w:.-]+)?|test:[\w:.-]+@EXTRA@)'
     r'(?=[ \t]|$|\n|;|&|\|)([^|;&\n]*)')
 TEST_RUNNER_RE = re.compile(_RUNNER_SRC.replace('@EXTRA@', ''))
 RUNNER_NEEDS_PM_RE = re.compile(r'^(?:jest|test.*)$')           # bare "test" only counts behind a package manager
@@ -310,8 +310,8 @@ def find_specs(prompt):
 
 
 def runs_spec(path, spec):
-    """True when the session invoked impl or validate-impl for this spec (slash command or Skill tool)."""
-    name = r'(?:spec:|kiro-)(?:impl|validate-impl)'
+    """True when the session invoked impl, validate-impl (0.2) or run, verify (0.3) for this spec."""
+    name = r'(?:spec:|kiro-)(?:impl|validate-impl|run|verify)'
     feat = re.escape(spec) + r'(?![\w-])'
     rx = re.compile(r'<command-name>/' + name + r'</command-name>(?:\\n|\s)*<command-args>' + feat
                     + r'|"skill":\s*"' + name + r'",\s*"args":\s*"' + feat)
@@ -722,7 +722,7 @@ def main_cli():
     ap.add_argument('--to', dest='hi', help='last date, YYYY-MM-DD')
     ap.add_argument('--json', action='store_true', help='print JSON instead of tables')
     ap.add_argument('--full-test-script', help='file name of a project script that always runs the whole suite')
-    ap.add_argument('--spec', help='feature name: only sessions that ran impl or validate-impl for this spec')
+    ap.add_argument('--spec', help='feature name: only sessions that ran impl, validate-impl, run or verify for this spec')
     ap.add_argument('--plugin-version', help='version of the skills or plugin used in these sessions, printed with the numbers')
     a = ap.parse_args()
     if a.full_test_script:

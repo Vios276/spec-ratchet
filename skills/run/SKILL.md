@@ -26,7 +26,7 @@ The gate is `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" <command> <feature>
 
 ## Finish
 
-Run `gate.py check <feature>`. It runs every check itself and prints one line per requirement.
+Run `gate.py check <feature>`. It runs every check itself and prints one line per requirement, so there is no need to run the same tests yourself just before it.
 
 - Checks failing: fix and run it again.
 - `code changed during checks`: a check writes into the repository. Point its output to an ignored path, or tell the user the contract needs that change.

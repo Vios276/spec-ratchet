@@ -61,7 +61,7 @@ Only lines starting with `- R<n>:` define requirement IDs. Each ID is defined on
 ```
 
 - Every requirement needs at least one entry. `check` names a command the gate runs itself; exit code 0 passes. `manual` is something a person confirms. At most one `manual` entry per requirement; split the requirement if it needs two.
-- Prefer checks that exercise the requirement specifically (a test file or a test name filter) over the whole suite, so a failure points at the requirement.
+- Prefer checks that exercise the requirement specifically (its own test file) over the whole suite, so a failure points at the requirement. Avoid test-name filters: many runners exit 0 when a filter matches nothing, and the check would pass without testing anything.
 - If the product runs (a server, an app, a CLI), include a check that starts it, not only unit tests.
 - A check must not change tracked or untracked-but-not-ignored files: build output, coverage and logs go to ignored paths or outside the repository. Otherwise the gate sees the code change under it and holds.
 - A check that writes to a shared service (a local database, a queue) runs against an isolated target, and the spec says which.

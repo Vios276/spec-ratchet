@@ -12,7 +12,7 @@ The gate is `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/gate.py" <command> <feature>
 
 ## 1. Checks
 
-Run `gate.py check <feature>`. If a check fails or the spec is not approved, stop and report: the work goes back to `/spec:run` (or `/spec:plan`).
+Run `gate.py status <feature>`. It reuses the latest check run when the code and spec have not changed since; run `gate.py check <feature>` only if it reports checks as not run. If a check fails or the spec is not approved, stop and report: the work goes back to `/spec:run` (or `/spec:plan`).
 
 ## 2. Review
 
@@ -35,4 +35,4 @@ For each `manual` entry in the contract, ask the user to confirm it against the 
 
 ## 4. Decide
 
-Run `gate.py check <feature>` and report its last line as the result: `GO`, or `HOLD` with the reasons it printed. Do not report done on anything but `GO`. After `GO`, tell the user `/spec:retro <feature>` measures the run.
+Run `gate.py status <feature>` (or `check`, if it reports checks as not run because the code changed) and report its last line as the result: `GO`, or `HOLD` with the reasons it printed. Do not report done on anything but `GO`. After `GO`, tell the user `/spec:retro <feature>` measures the run.
